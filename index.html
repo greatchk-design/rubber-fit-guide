@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고무 재료 피팅 가이드</title>
+<meta name="claude:search" content="고무 시험 데이터를 Abaqus 초탄성 재료로 맞추는 방법을 다루는 한국어 기술 자료. 쓸 시험과 식을 고르면 브라우저가 상수를 구하고 고무 마운트를 유한요소로 풀어 반력, 변형 방식, 안정 한계를 보여 준다. D1과 하이브리드 요소, 내 시험값으로 키워드 만들기를 포함한다.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161b);--soft:light-dark(#f1f3f7,#1c1f26);--ink:light-dark(#14171f,#eceef3);--mut:light-dark(#565d6d,#a3aabb);--line:light-dark(#d5d9e2,#373d4a);--ut:light-dark(#2a62d6,#5b8ff0);--eb:light-dark(#d9480f,#e8703a);--pl:light-dark(#0f8a63,#2ba87c);--steel:light-dark(#b4bac7,#596172)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+section{padding:clamp(32px,4.6vw,64px) max(5vw,16px)}section>*{max-width:1160px;margin-inline:auto}.soft{background:var(--soft)}
+h1{font-size:clamp(28px,4vw,48px);line-height:1.18;letter-spacing:-.025em;margin-block:0 12px;text-wrap:balance}h2{font-size:clamp(23px,2.8vw,32px);line-height:1.3;letter-spacing:-.015em;margin-block:0 12px;text-wrap:balance}h3{font-size:17px;line-height:1.4;margin:0 0 6px}
+p{margin-block:0 14px}section>p{padding-right:max(0px,calc(100% - 98ch))}ul{padding-left:1.3em;margin-block:0}li{max-width:98ch;margin-bottom:8px}.note{color:var(--mut);font-size:14px}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}svg text{font:13px Pretendard,"Malgun Gothic",sans-serif;fill:var(--ink)}svg .m{fill:var(--mut)}svg .b{font-weight:700}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,36px)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,52px)}.part{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,52px);align-items:start;margin-top:26px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;margin-block:18px}.ctl>div>span,.lb{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px/1.2 Pretendard,"Malgun Gothic",sans-serif;min-height:44px;padding:0 15px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:4px}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:is(button,input,textarea):focus-visible{outline:3px solid var(--ut);outline-offset:2px}
+.tg{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;cursor:pointer;min-height:44px}.tg input{width:22px;height:22px;margin:0}.tg small{font-weight:400;font-size:14px;color:var(--mut)}
+.ut{accent-color:var(--ut)}.eb{accent-color:var(--eb)}.pl{accent-color:var(--pl)}.off svg{opacity:.62}
+i.k{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--ink)}.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px}.sl input{grid-column:1/3}output{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=number],textarea{font:15px/1.5 Consolas,"Malgun Gothic",monospace;width:100%;padding:10px 12px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);border-radius:4px}textarea{height:190px;resize:vertical;display:block}
+.out{display:flex;flex-wrap:wrap;gap:10px 36px;margin-block:12px}.out div{font-size:14px;color:var(--mut)}.out b{display:block;font-size:clamp(23px,2.6vw,32px);line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums}
+.say{font-size:17px;min-height:5.1em}.leg{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;color:var(--mut);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 14px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut);font-weight:600}:is(th,td):first-child{text-align:left;padding-left:0}.sc{overflow-x:auto}
+.code{position:relative}pre{margin:12px 0;padding:16px;background:var(--bg);border:1px solid var(--line);overflow:auto;max-height:420px;font:14px/1.6 Consolas,"Malgun Gothic",monospace;word-break:normal;overflow-wrap:normal}.code button{position:absolute;right:10px;top:10px;min-height:36px;font-size:13px;background:var(--bg)}code{font-family:Consolas,monospace}
+@media(max-width:820px){.three,.two,.part{grid-template-columns:minmax(0,1fr)}pre{padding-top:58px}}
+@media print{:root{color-scheme:light}section{padding:14px 0}button,.ctl{display:none}svg,pre,table{break-inside:avoid}h2,h3{break-after:avoid}body{font-size:13px}pre{max-height:none;white-space:pre-wrap}}
+</style></head><body>
+<section><h1>단축 시험만으로 맞춘 재료가 마운트 반력을 1.47배로 키웠습니다</h1>
+<p>같은 고무, 같은 Mooney-Rivlin 식, 같은 부품입니다. 바꾼 것은 피팅에 쓴 시험뿐입니다. 시험을 켜고 끄면 이 화면이 재료 상수를 다시 구하고, 그 재료로 고무 마운트를 유한요소로 풉니다.</p>
+<div class="ctl"><div><span>바로 보기</span><div class="row" id="pre"></div></div><div><span>식</span><div class="row" id="form"></div></div><div><span>피팅에 쓰는 변형률 상한</span><div class="row" id="max"></div></div></div>
+<div class="three" id="tests"></div>
+<p class="note" style="margin:10px auto 0">가로축은 공칭 변형률, 세로축은 공칭 응력(MPa)입니다. 채운 점은 피팅에 쓴 시험점, 빈 점은 쓰지 않은 점, 선은 맞춘 재료입니다. 오차는 (모델 ÷ 시험 − 1)의 제곱평균제곱근입니다. 시험값은 Treloar의 가황 천연고무 데이터입니다.</p>
+<div class="part"><div><svg id="mount" height="330" role="img" aria-label="눌린 고무 마운트의 단면"></svg><div class="leg"><span>가까운 시험:</span><span><i class="k" style="background:var(--ut)"></i>단축</span><span><i class="k" style="background:var(--pl)"></i>평면</span><span><i class="k" style="background:var(--eb)"></i>등이축</span><span>진할수록 변형이 큼</span></div></div>
+<div><div class="sl"><label for="cp">마운트 압축</label><output id="ocp"></output><input id="cp" type="range" min="1" max="12" step="1" value="12"></div>
+<div class="out" id="res"></div><p class="say" id="say" aria-live="polite"></p><svg id="force" height="230" role="img" aria-label="압축에 따른 반력"></svg></div></div>
+<p class="note" style="margin-top:16px">지름 40 mm, 높이 40 mm 원통을 위아래 금속판에 붙인 가상의 마운트입니다. 제목의 값은 Abaqus 2022(CAX4H, 요소 0.5 mm) 결과이고, 조작할 때 나오는 값은 화면 계산입니다. 대조한 다섯 재료에서 반력 차이는 0.6 % 이내였습니다. 이 마운트는 시험하지 않았으므로 어느 반력이 정답인지는 알 수 없습니다.</p></section>
+
+<section class="soft"><h2>부품이 겪는 변형을 시험이 덮는지 지도로 봅니다</h2>
+<p>점 하나가 마운트의 요소 하나입니다. 가로는 변형 방식, 세로는 변형의 크기입니다. 세로 막대는 피팅에 쓴 시험이 덮는 범위입니다. 점은 몰려 있는데 가까운 막대가 없다면, 그 부위의 응력은 시험이 아니라 식이 정한 값입니다. 점이나 마운트를 짚어 보십시오.</p>
+<div class="part" style="margin-top:14px"><div><svg id="mount2" height="300" role="img" aria-label="짚은 요소의 위치"></svg><div class="row" id="pick" style="margin-top:14px"></div><p id="psay" aria-live="polite" style="margin-top:12px;min-height:5.1em"></p></div><svg id="map" height="430" role="img" aria-label="변형 방식과 크기로 나타낸 마운트의 요소"></svg></div>
+<div class="out" id="share"></div>
+<p class="note">위에서 고른 재료와 압축량을 그대로 씁니다. 가로 위치는 큰 순서로 늘어놓은 로그 주변형률(ε₁ ≥ ε₂ ≥ ε₃)의 비 (ε₂ − ε₃) ÷ (ε₁ − ε₃)이고, 부피가 변하지 않는 재료에서 단축 인장 0, 평면 인장 0.5, 등이축 인장 1입니다. 마찰 없이 한 방향으로 누르는 단축 압축도 1입니다. 빗금은 Drucker 안정성을 잃는 영역입니다. 부피 비율은 요소마다 가로 위치가 가장 가까운 시험을 골라 더한 값입니다.</p></section>
+
+<section><h2>단축 곡선은 두 번째 상수가 틀려도 티를 내지 않습니다</h2>
+<p>Mooney-Rivlin에서 두 번째 상수 C₀₁의 몫은 첫 번째 상수에 비해 단축 인장에서는 신장비 λ로 나눈 만큼 줄고, 등이축 인장에서는 λ²을 곱한 만큼 커집니다. 아래에서 C₀₁의 비중을 바꾸면, 화면이 그때마다 단축 시험에 가장 가깝게 두 상수의 합을 다시 맞춥니다.</p>
+<div class="sl" style="margin-block:10px"><label for="w">C₀₁ ÷ (C₁₀ + C₀₁)</label><output id="ow"></output><input id="w" type="range" min="0" max="80" step="0.1" value="60.9"></div>
+<div class="row" id="wp" style="margin-bottom:16px"></div>
+<div class="two"><div><h3>단축 인장</h3><svg id="w1" height="250" role="img" aria-label="단축 곡선"></svg></div><div><h3>등이축 인장</h3><svg id="w2" height="250" role="img" aria-label="등이축 곡선"></svg></div></div><p class="say" id="wsay" aria-live="polite" style="margin-top:16px;min-height:3.4em"></p></section>
+
+<section class="soft"><h2>얇게 접착한 고무는 D1이 반력을 정합니다</h2>
+<p>고무는 부피가 거의 변하지 않습니다. 금속판 사이에 얇게 붙이면 옆으로 퍼질 곳이 없어, 아주 작은 부피 변화도 반력을 크게 바꿉니다. 원판 패드를 5 % 눌러 보십시오. 고무의 전단 강성은 그대로 두고 부피 강성만 바꿉니다.</p>
+<div class="part" style="margin-top:14px"><div><div class="sl"><label for="S">형상계수 S (접착면 면적 ÷ 옆면 면적)</label><output id="oS"></output><input id="S" type="range" min="1" max="16" step="1" value="10"></div><div class="sl"><label for="K">부피 강성 ÷ 전단 강성 (K₀/μ₀)</label><output id="oK"></output><input id="K" type="range" min="0" max="27" step="1" value="0"></div>
+<svg id="pad" height="110" role="img" aria-label="눌린 패드 단면"></svg><div class="out" id="pres"></div></div><svg id="bulk" height="330" role="img" aria-label="부피 강성에 따른 반력비"></svg></div>
+<p class="say" id="padsay" aria-live="polite" style="margin-top:16px;min-height:3.4em"></p>
+<p class="note">Neo-Hooke, 지름 50 mm 패드입니다. 동그라미는 Abaqus/Standard 결과(S = 1, 5)이고 화면 계산과의 반력비 차이는 0.004 이내였습니다. 다른 S는 화면 계산만 있습니다. K₀/μ₀ = 20은 Abaqus/Explicit에서 D1을 주지 않았을 때 쓰이는 값입니다. Abaqus/Standard는 D1이 없으면 완전 비압축으로 봅니다.</p></section>
+
+<section><h2>하이브리드로 바꿔도 일차 삼각형 요소의 잠김은 남습니다</h2>
+<div class="two"><div><p>부피가 변하지 않아야 한다는 조건을 일차 삼각형은 거의 움직이지 못하는 것으로 지킵니다. 그래서 실제보다 뻣뻣해집니다(체적 잠김). 하이브리드 요소(이름 끝 H)는 압력을 따로 풀어 비압축 재료를 다룰 수 있게 해 주지만, 일차 삼각형의 이 잠김까지 없애 주지는 못합니다.</p><p>Abaqus/Standard에서 K₀/μ₀이 100(ν 약 0.495)을 넘는 재료를 하이브리드가 아닌 일반 솔리드 요소에 쓰면 입력 단계에서 오류가 납니다. 평면응력 요소는 예외입니다.</p></div>
+<div class="sc"><table><thead><tr><th>K₀/μ₀</th><th>사각형 CAX4H</th><th>삼각형 CAX3H</th></tr></thead><tbody><tr><td>50</td><td>1.00</td><td>1.02</td></tr><tr><td>1,000 (보통 고무)</td><td>1.00</td><td>1.14</td></tr><tr><td>10,000</td><td>1.00</td><td><b>2.21</b></td></tr></tbody></table><p class="note" style="margin-top:10px">얇은 패드(S = 5)를 5 % 누른 반력을 같은 절점 배치의 CAX4H 반력에 대한 비로 나타냈습니다. Abaqus 2022 결과입니다.</p></div></div></section>
+
+<section class="soft"><h2>내 시험값으로 맞춰 보고 키워드를 가져가십시오</h2>
+<p>한 줄에 <b>공칭 변형률, 공칭 응력</b>을 적습니다. 엑셀에서 두 열을 그대로 붙여 넣어도 됩니다. 입력한 값은 이 화면 안에서만 계산하고 어디로도 보내지 않습니다.</p>
+<div class="three" id="mine"></div>
+<div class="row" style="margin-block:14px"><button type="button" id="ex">Treloar 예시 넣기 (변형률 1 이하)</button><button type="button" id="clr">모두 지우기</button></div>
+<p id="msay" aria-live="polite"></p>
+<div class="sc" id="mt"></div>
+<div class="ctl"><div><span>키워드로 만들 식</span><div class="row" id="mf"></div></div><div><span>적는 방법</span><div class="row" id="mk"></div></div><div><label class="lb" for="mr">K₀/μ₀ (상수로 적을 때만)</label><input id="mr" type="number" min="1" step="any"></div></div>
+<div class="code"><button type="button" id="copy">복사</button><pre id="kw" tabindex="0"></pre></div>
+<p class="note">K₀/μ₀ 칸을 비우면 D1을 0으로 적습니다. Abaqus/Standard는 이를 완전 비압축으로 보지만, Abaqus/Explicit는 기본값(K₀/μ₀ = 20)을 씁니다. Explicit에서는 값을 넣으십시오. Abaqus의 시험 데이터 줄은 <b>응력, 변형률</b> 순서입니다. 위 입력과 반대라서 키워드에서는 순서를 바꿔 적습니다. 화면은 Abaqus처럼 상대 오차의 제곱합을 줄입니다. Treloar 데이터로 맞춘 상수 18개가 Abaqus와 유효숫자 세 자리 이상 같았습니다. 안정 한계는 공칭 변형률이며, CAE에서 보는 LE는 로그 변형률이니 바꿔서 비교하십시오.</p></section>
+
+<section><h2>부품 해석을 돌리기 전에</h2>
+<ul><li><b>변형 방식:</b> 눌리는 고무라면 등이축 시험이나 마찰을 없앤 압축 시험을 준비하십시오. 단축 시험뿐이라면 I₁만 쓰는 식(Neo-Hooke, Yeoh, Marlow)이 Mooney-Rivlin보다 안전한 출발점입니다. 그래도 시험 범위를 벗어나면 이 식들도 서로 갈라집니다.</li><li><b>변형률 범위:</b> 부품에서 나오는 변형률을 먼저 어림하고 그 구간을 맞추십시오. 전 구간을 맞추려다 정작 쓰는 구간이 나빠질 수 있습니다.</li><li><b>안정 한계:</b> <code>*PREPRINT, MODEL=YES</code>를 넣고 <code>.dat</code> 파일에서 한계를 읽으십시오. 한계를 넘어도 해석이 끝까지 갈 수 있습니다. 위의 "단축 전 구간"이 그런 예입니다. 반대로 안정하다고 정확한 것은 아닙니다.</li><li><b>D1:</b> 얇게 접착한 고무라면 부피 시험이나 재료 자료로 정해서 넣으십시오. Abaqus/Explicit의 기본값은 이런 부품에 너무 무릅니다.</li><li><b>요소:</b> Standard에서는 CAX4H, C3D8H 같은 하이브리드 요소를 쓰고, 자동 메시가 만든 일차 삼각형과 사면체를 확인하십시오.</li></ul>
+<h3 style="margin-top:22px">적용 한계</h3><p>처음 한 번 천천히 누르는 하중만 다룹니다. 반복하면 물러지는 Mullins 효과, 시간에 따른 이완, 영구 변형, 온도는 이 재료 모델에 없습니다. 반력이 바뀌는 크기는 부품 형상마다 다르므로 이 마운트의 배율을 다른 부품에 옮겨 쓰지 마십시오.</p></section>
+<script>
+/*CORE*/
+// Rubber model core: relative least-squares fit, Drucker stability, axisymmetric Q1 + mean dilatation finite elements. Units mm, N, MPa.
+// material c = [C10, C01, C20, C30]; W = C10 a + C01 b + C20 a^2 + C30 a^3, a = I1bar - 3, b = I2bar - 3
+const FORMS={neo:[0],moon:[0,1],yeoh:[0,2,3]};
+const basis=(mode,l)=>{const a=mode=='ut'?l*l+2/l-3:mode=='eb'?2*l*l+l**-4-3:l*l+l**-2-2,g=mode=='ut'?2*(l-l**-2):mode=='eb'?2*(l-l**-5):2*(l-l**-3),q=mode=='ut'?1/l:mode=='eb'?l*l:1;return[g,g*q,2*a*g,3*a*a*g]};
+const stress=(c,mode,e)=>{const b=basis(mode,1+e);return b.reduce((s,v,i)=>s+v*c[i],0)};
+function solveDense(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];if(Math.abs(A[i][i])<1e-14)return null;for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let k=i;k<n;k++)A[r][k]-=f*A[i][k];b[r]-=f*b[i]}}for(let i=n-1;i>=0;i--){for(let k=i+1;k<n;k++)b[i]-=A[i][k]*b[k];b[i]/=A[i][i]}return b}
+// pts: [[mode, strain, stress], ...]; minimises sum((T_model/T_test - 1)^2)
+function fit(form,pts){const ix=FORMS[form],n=ix.length;if(pts.length<n)return null;const s=ix.map(()=>0);const rows=pts.map(([m,e,t])=>{const b=basis(m,1+e);return ix.map((k,j)=>{const v=b[k]/t;s[j]=Math.max(s[j],Math.abs(v));return v})});
+ const A=ix.map(()=>Array(n).fill(0)),r=Array(n).fill(0);for(const w of rows)for(let i=0;i<n;i++){r[i]+=w[i]/s[i];for(let j=0;j<n;j++)A[i][j]+=w[i]*w[j]/s[i]/s[j]}const x=solveDense(A,r);if(!x)return null;const c=[0,0,0,0];ix.forEach((k,j)=>c[k]=x[j]/s[j]);return c}
+// Drucker: Hessian of W over (e1, e2) with e3 = -e1-e2 (incompressible) must be positive definite. Returns true when stable.
+function stable(c,l1,l2){const a=l1*l1,b=l2*l2,d=1/(a*b),I1=a+b+d-3,U1=c[0]+2*c[2]*I1+3*c[3]*I1*I1,U2=c[1],U11=2*c[2]+6*c[3]*I1,A=1/a,B=1/b,D=1/d;
+ const g1=2*(a-d),g2=2*(b-d),h11=U1*4*(a+d)+U2*4*(A+D)+U11*g1*g1,h22=U1*4*(b+d)+U2*4*(B+D)+U11*g2*g2,h12=U1*4*d+U2*4*D+U11*g1*g2;return h11>0&&h11*h22-h12*h12>0}
+const pathL={ut:l=>[l,l**-.5],eb:l=>[l,l],pl:l=>[l,1]};
+function limit(c,mode,dir=1){if(!stable(c,1,1))return 0;for(let i=1;i<=(dir>0?900:95);i++){const l=1+dir*i*.01;if(!stable(c,...pathL[mode](l)))return Math.round(dir*i)/100}return null}
+// strain state <-> map coordinates: b = (e2-e3)/(e1-e3) of ordered log strains (0 uniaxial, .5 planar, 1 equibiaxial), y = largest stretch - 1
+const fromMap=(b,y)=>{const e1=Math.log(1+y),e2=e1*(2*b-1)/(2-b);return[1+y,Math.exp(e2)]};
+function mapLimit(c,b,top=9){for(let y=.01;y<=top;y+=.01)if(!stable(c,...fromMap(b,y)))return y-.01;return null}
+
+const GP=[-1/Math.sqrt(3),1/Math.sqrt(3)];
+// cylinder with bonded faces, lower half (symmetry at mid height). R radius, h full height, nr x nz elements, graded to the free edge
+function mesh(R,h,nr,nz,gr=1.6,gz=1){const N=nz+1,X=[],id=(i,j)=>i*N+j;for(let i=0;i<=nr;i++)for(let j=0;j<=nz;j++)X.push([R*(1-(1-i/nr)**gr),h/2*(j/nz)**gz]);
+ const E=[];for(let i=0;i<nr;i++)for(let j=0;j<nz;j++)E.push([id(i,j),id(i+1,j),id(i+1,j+1),id(i,j+1)]);const el=E.map(n=>{const g=[];let V=0;for(const s of GP)for(const t of GP){const dN=[[-(1-t)/4,-(1-s)/4],[(1-t)/4,-(1+s)/4],[(1+t)/4,(1+s)/4],[-(1+t)/4,(1-s)/4]],Nn=[(1-s)*(1-t)/4,(1+s)*(1-t)/4,(1+s)*(1+t)/4,(1-s)*(1+t)/4];
+   let a=0,b=0,c=0,d=0,r=0;n.forEach((k,q)=>{a+=dN[q][0]*X[k][0];b+=dN[q][0]*X[k][1];c+=dN[q][1]*X[k][0];d+=dN[q][1]*X[k][1];r+=Nn[q]*X[k][0]});const D=a*d-b*c,w=2*Math.PI*r*D;V+=w;g.push({w,B:n.map((k,q)=>[(d*dN[q][0]-b*dN[q][1])/D,(-c*dN[q][0]+a*dN[q][1])/D,Nn[q]/r])})}return{n,g,V}});
+ return{R,h,nr,nz,N,X,el,nd:2*X.length,bw:2*N+4}}
+// gradient and Hessian of the isochoric energy with respect to F = (Frr, Frz, Fzr, Fzz, Ftt)
+const gA=new Float64Array(5),gB=new Float64Array(5),P5=new Float64Array(5),H5=new Float64Array(25),gJ=new Float64Array(5);
+function material(c,F){const[p,q,r,s,t]=F,Jp=p*s-q*r,J=Jp*t,Ip=p*p+q*q+r*r+s*s,I1=Ip+t*t,I2=Jp*Jp+Ip*t*t;if(!(J>0))return 0;const cj=[s,-r,-q,p];
+ const a=J**(-2/3),a1=-2/3*a/J,a2=10/9*a/J/J,b=a*a,b1=-4/3*b/J,b2=28/9*b/J/J;const A=a*I1-3,U1=c[0]+2*c[2]*A+3*c[3]*A*A,U11=2*c[2]+6*c[3]*A,U2=c[1];
+ const g1=[2*p,2*q,2*r,2*s,2*t],g2=[0,1,2,3].map(i=>2*Jp*cj[i]+2*F[i]*t*t);g2[4]=2*Ip*t;for(let i=0;i<4;i++)gJ[i]=cj[i]*t;gJ[4]=Jp;
+ for(let i=0;i<5;i++){gA[i]=a*g1[i]+I1*a1*gJ[i];gB[i]=b*g2[i]+I2*b1*gJ[i];P5[i]=U1*gA[i]+U2*gB[i]}
+ for(let i=0;i<5;i++)for(let j=i;j<5;j++){const hj=i+j==3&&j<4?(i==0?t:-t):j==4&&i<4?cj[i]:0;const h1=i==j?2:0;let h2;if(j<4)h2=2*cj[i]*cj[j]+(i+j==3?(i==0?2*Jp:-2*Jp):0)+(i==j?2*t*t:0);else h2=i<4?4*F[i]*t:2*Ip;
+  const v=U1*(a*h1+a1*(g1[i]*gJ[j]+gJ[i]*g1[j])+I1*(a2*gJ[i]*gJ[j]+a1*hj))+U2*(b*h2+b1*(g2[i]*gJ[j]+gJ[i]*g2[j])+I2*(b2*gJ[i]*gJ[j]+b1*hj))+U11*gA[i]*gA[j];H5[i*5+j]=H5[j*5+i]=v}
+ material.cj=cj;material.t=t;return J}
+const defF=(g,n,u)=>{let a=1,b=0,c=0,d=1,t=1;for(let q=0;q<4;q++){const x=u[2*n[q]],y=u[2*n[q]+1],B=g.B[q];a+=x*B[0];b+=x*B[1];c+=y*B[0];d+=y*B[1];t+=x*B[2]}return[a,b,c,d,t]};
+// S (optional): element pressures S.p used in the stiffness (mixed form), S.q = K(vol-1), S.v = volume gradient
+function assemble(M,c,K,u,f,A,S){const W=M.bw;f.fill(0);A.fill(0);const k=new Float64Array(64),r=new Float64Array(8),v=new Float64Array(8),HB=new Float64Array(5);for(let ei=0;ei<M.el.length;ei++){const e=M.el[ei];let vol=0;const Fs=e.g.map(g=>{const F=defF(g,e.n,u),J=(F[0]*F[3]-F[1]*F[2])*F[4];vol+=g.w*J;return F});const pq=K*(vol/e.V-1),pr=S?S.p[ei]:pq;k.fill(0);r.fill(0);v.fill(0);
+ for(let g=0;g<4;g++){const G=e.g[g];if(!material(c,Fs[g]))return false;const{cj,t}=material;for(let i=0;i<5;i++)P5[i]+=pq*gJ[i];for(const[i,j,h]of[[0,3,t],[1,2,-t],[0,4,cj[0]],[1,4,cj[1]],[2,4,cj[2]],[3,4,cj[3]]]){H5[i*5+j]+=pr*h;H5[j*5+i]+=pr*h}
+  for(let q=0;q<4;q++){const[x,y,z]=G.B[q];r[2*q]+=G.w*(P5[0]*x+P5[1]*y+P5[4]*z);r[2*q+1]+=G.w*(P5[2]*x+P5[3]*y);v[2*q]+=G.w*(gJ[0]*x+gJ[1]*y+gJ[4]*z);v[2*q+1]+=G.w*(gJ[2]*x+gJ[3]*y);
+   for(let d=0;d<2;d++){for(let i=0;i<5;i++)HB[i]=d?H5[i*5+2]*x+H5[i*5+3]*y:H5[i*5]*x+H5[i*5+1]*y+H5[i*5+4]*z;const col=2*q+d;for(let m=0;m<4;m++){const[X,Y,Z]=G.B[m];k[(2*m)*8+col]+=G.w*(HB[0]*X+HB[1]*Y+HB[4]*Z);k[(2*m+1)*8+col]+=G.w*(HB[2]*X+HB[3]*Y)}}}}
+ if(S){S.q[ei]=pq;for(let i=0;i<8;i++)S.v[ei*8+i]=v[i]*K/e.V}
+ for(let i=0;i<8;i++){const I=2*e.n[i>>1]+(i&1);f[I]+=r[i];for(let j=0;j<8;j++){const J=2*e.n[j>>1]+(j&1);if(J<=I)A[I*W+I-J]+=k[i*8+j]+K/e.V*v[i]*v[j]}}}return true}
+// LDL^T on a lower band, no pivoting
+function band(A,b,n,W){for(let i=0;i<n;i++){const lo=Math.max(0,i-W+1);for(let j=lo;j<i;j++){let s=A[i*W+i-j];for(let k=Math.max(lo,j-W+1);k<j;k++)s-=A[i*W+i-k]*A[j*W+j-k];A[i*W+i-j]=s}let d=A[i*W];for(let j=lo;j<i;j++){const l=A[i*W+i-j]/A[j*W];d-=l*A[i*W+i-j];A[i*W+i-j]=l;}
+ // stored L below, D on the diagonal; row i entries above used un-normalised values of row j, so rescale is handled here
+ A[i*W]=d;if(!isFinite(d)||d==0)return false}
+ for(let i=0;i<n;i++)for(let j=Math.max(0,i-W+1);j<i;j++)b[i]-=A[i*W+i-j]*b[j];for(let i=0;i<n;i++)b[i]/=A[i*W];for(let i=n-1;i>=0;i--)for(let j=Math.max(0,i-W+1);j<i;j++)b[j]-=A[i*W+i-j]*b[i];return true}
+// compress to ratio comp in n steps. Returns states [{comp, F, u}], done=false when Newton fails. The bulging side may not pass the plate (penalty).
+function press(M,c,K,comp,steps,contact=true){const n=M.nd,W=M.bw,f=new Float64Array(n),A=new Float64Array(n*W),out=[{comp:0,F:0,u:new Float64Array(n)}];let u=new Float64Array(n),done=true;const m0=M.el.length,S={p:new Float64Array(m0),q:new Float64Array(m0),v:new Float64Array(m0*8)};const N=M.N,fix=new Uint8Array(n);for(let i=0;i<=M.nr;i++){fix[2*i*N]=fix[2*i*N+1]=1;fix[2*(i*N+M.nz)+1]=1}for(let j=0;j<N;j++)fix[2*j]=1;const mu=2*(c[0]+c[1]),pen=mu*M.R*60;
+ for(let s=1;s<=steps;s++){const du=-comp/steps*M.h/2; // it = -1: tangent predictor for the prescribed plate movement
+
+  let ok=false,F=0;for(let it=-1;it<20;it++){if(!assemble(M,c,K,u,f,A,S))break;if(contact)for(let j=1;j<M.nz;j++){const k=2*(M.nr*N+j)+1,gap=M.X[M.nr*N+j][1]+u[k];if(gap<0){f[k]+=pen*gap;A[k*W]+=pen}}
+   if(it<0)for(let q=0;q<=M.nr;q++){const p=2*(q*N+M.nz)+1;for(let i=Math.max(0,p-W+1);i<Math.min(n,p+W);i++)f[i]+=A[Math.max(i,p)*W+Math.abs(i-p)]*du;}
+   F=0;for(let i=0;i<=M.nr;i++)F-=f[2*(i*N+M.nz)+1];let R=0;for(let i=0;i<n;i++){if(fix[i]){for(let j=Math.max(0,i-W+1);j<i;j++)A[i*W+i-j]=0;for(let j=i+1;j<Math.min(n,i+W);j++)A[j*W+j-i]=0;A[i*W]=1;f[i]=0}R=Math.max(R,Math.abs(f[i]))}
+   if(it>=0&&R<1e-5*Math.abs(F)+1e-9){ok=true;break}if(!band(A,f,n,W))break;let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(f[i]));const z=Math.min(1,.15*M.h/m);for(let i=0;i<n;i++)f[i]*=-1;if(it<0)for(let q=0;q<=M.nr;q++)f[2*(q*N+M.nz)+1]=du;const y=it<0?1:z;for(let i=0;i<n;i++)u[i]+=y*f[i];M.el.forEach((e,k)=>{let d=S.q[k];for(let i=0;i<8;i++)d+=S.v[k*8+i]*f[2*e.n[i>>1]+(i&1)];S.p[k]+=y*(d-S.p[k])})}
+  if(!ok||!isFinite(F)){done=false;break}out.push({comp:comp*s/steps,F,u:u.slice()})}return{out,done}}
+// element-centre principal stretches [l1>=l2>=l3], volume, map coordinates
+function states(M,u){return M.el.map(e=>{const F=[0,0,0,0,0];for(const g of e.g){const f=defF(g,e.n,u);for(let i=0;i<5;i++)F[i]+=f[i]/4}const a=F[0]**2+F[2]**2,b=F[1]**2+F[3]**2,d=F[0]*F[1]+F[2]*F[3],m=(a+b)/2,q=Math.hypot((a-b)/2,d);const J=(F[0]*F[3]-F[1]*F[2])*F[4],z=J**(-1/3);const l=[Math.sqrt(m+q)*z,Math.sqrt(Math.max(m-q,1e-12))*z,F[4]*z].sort((x,y)=>y-x);const e3=l.map(Math.log);return{l,V:e.V,y:l[0]-1,b:e3[0]-e3[2]<1e-9?0:(e3[1]-e3[2])/(e3[0]-e3[2])}})}
+
+/*END*/
+{
+const D={"ut":[[0.1338,0.15506],[0.2675,0.24367],[0.3567,0.31013],[0.6242,0.42089],[0.8917,0.53165],[1.1592,0.5981],[1.4268,0.68671],[2.051,0.88608],[2.586,1.06329],[3.0318,1.24051],[3.7898,1.61709],[4.3694,1.99367],[4.8153,2.3481],[5.172,2.74684],[5.4395,3.10127],[5.707,3.4557],[5.9299,3.83228],[6.0637,4.20886],[6.1975,4.56329],[6.3312,4.93987],[6.465,5.31646],[6.5541,5.69304],[6.6433,6.42405]],"eb":[[0.02,0.09384],[0.06,0.159],[0.11,0.24087],[0.14,0.2622],[0.2,0.3324],[0.31,0.44278],[0.42,0.5183],[0.68,0.66024],[0.94,0.77794],[1.49,0.97857],[2.03,1.26351],[2.43,1.46804],[2.75,1.74],[3.07,2.01058],[3.26,2.24502],[3.45,2.4653]],"pl":[[0.069,0.06],[0.1034,0.16],[0.1724,0.24],[0.2828,0.336],[0.4276,0.42],[0.8483,0.6],[1.3862,0.78],[2.0,0.96],[2.4897,1.112],[3.0345,1.296],[3.4483,1.488],[3.7793,1.658],[4.0621,1.82]]},PADREF={"1": [[20, 0.7535], [50, 0.8796], [100, 0.935], [1000, 0.993], [10000, 0.9993]], "5": [[20, 0.1008], [50, 0.2033], [100, 0.3284], [1000, 0.8255], [10000, 0.9793]]},$=i=>document.getElementById(i),MODES=['ut','pl','eb'],NAME={ut:'단축 인장',eb:'등이축 인장',pl:'평면 인장'},SHORT={ut:'단축',eb:'등이축',pl:'평면'},FN={neo:'Neo-Hooke',moon:'Mooney-Rivlin',yeoh:'Yeoh'},LAB=['C₁₀','C₀₁','C₂₀','C₃₀'];
+const T=(x,y,t,c='',a='start')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${t}</text>`,L=(a,b,c,d,s='var(--line)',w=1,e='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="${w}" ${e}/>`,P=(p,s,w=2.5,e='')=>`<polyline points="${p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" ${e}/>`;
+const tick=(m,k=4)=>{const p=10**Math.floor(Math.log10(m/k)),s=[1,2,5,10].map(v=>v*p).find(v=>m/v<=k+.5),o=[];for(let v=0;v<=m*1.0001;v+=s)o.push(+v.toFixed(6));return o},pct=(v,d=0)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)+' %',num=v=>String(+v.toPrecision(3)).replace('-','−'),N0=v=>Math.round(v).toLocaleString();
+// seg(): one-choice button row
+const seg=(id,opts,get,set)=>{const box=$(id);box.innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');const up=()=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==String(get())));box.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);up()}};up();return up};
+// xy plot with a pointer read-out. o: {xm, ym, lines:[[pts,color,dash]], dots:[[x,y,color,filled]], xl, extra(X,Y), read(x)}
+function plot(s,o){const w=s.clientWidth||300,h=+s.getAttribute('height'),l=44,r=w-8,t=14,b=h-34,X=v=>l+v/o.xm*(r-l),Y=v=>b-v/o.ym*(b-t),id=s.id+'c';let g=`<clipPath id="${id}"><rect x="${l}" y="${t-6}" width="${r-l+6}" height="${b-t+6}"/></clipPath>`;for(const v of tick(o.ym))g+=L(l,Y(v),r,Y(v),v?'var(--line)':'var(--mut)')+T(l-7,Y(v)+4,v.toLocaleString(),'m','end');for(const v of tick(o.xm))g+=T(X(v),b+18,v,'m','middle');if(o.xl)g+=T(r,h-1,o.xl,'m','end');
+ g+=o.extra?o.extra(X,Y,{l,r,t,b}):'';g+=`<g clip-path="url(#${id})">`+o.lines.map(([p,c,d])=>P(p.map(q=>[X(q[0]),Y(Math.max(-o.ym,Math.min(3*o.ym,q[1])))]),c,2.5,d?'stroke-dasharray="6 5"':'')).join('')+(o.dots||[]).map(([x,y,c,f])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="4.5" fill="${f?c:'var(--bg)'}" stroke="${f?'var(--bg)':c}" stroke-width="1.6"/>`).join('')+'</g>'+(o.over?o.over(X,Y,{l,r,t,b}):'')+'<g class="cur"></g>';s.innerHTML=g;
+ if(o.read){const cur=s.querySelector('.cur');s.onpointermove=e=>{const x=Math.max(0,Math.min(o.xm,(e.clientX-s.getBoundingClientRect().left-l)/(r-l)*o.xm)),a=X(x),z=a>(l+r)/2;cur.innerHTML=L(a,t,a,b,'var(--mut)')+`<text x="${a+(z?-7:7)}" y="${t+6}" text-anchor="${z?'end':'start'}" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">${o.read(x)}</text>`};s.onpointerleave=()=>cur.innerHTML=''}}
+const curve=(c,m,x,n=80)=>Array.from({length:n+1},(_,i)=>[x*i/n,stress(c,m,x*i/n)]),rms=(c,m,p)=>p.length?Math.sqrt(p.reduce((s,[e,t])=>s+(stress(c,m,e)/t-1)**2,0)/p.length)*100:null;
+
+// ---- lab ----
+const st={use:{ut:1,eb:0,pl:0},form:'moon',max:1,cp:12,sel:13},M=mesh(20,40,14,14,1.5,1.3),pts=(use,max)=>MODES.flatMap(m=>use[m]?D[m].filter(p=>p[0]<=max).map(p=>[m,...p]):[]);
+const solve=c=>press(M,c,Math.max(400,4000*(c[0]+c[1])),.3,12),base=fit('moon',pts({ut:1,eb:1,pl:1},1)),BR=solve(base);let c,R,ST;
+$('tests').innerHTML=MODES.map(m=>`<div id="b${m}"><label class="tg"><input type="checkbox" class="${m}" id="u${m}">${NAME[m]}<small id="e${m}"></small></label><svg id="p${m}" height="230" role="img" aria-label="${NAME[m]} 시험과 맞춘 곡선"></svg></div>`).join('');
+const PRE={a:['단축만',{ut:1,eb:0,pl:0},1],b:['세 시험 모두',{ut:1,eb:1,pl:1},1],c:['단축 전 구간',{ut:1,eb:0,pl:0},9]};
+const upP=seg('pre',Object.entries(PRE).map(([k,v])=>[k,v[0]]),()=>Object.keys(PRE).find(k=>st.form=='moon'&&st.max==PRE[k][2]&&MODES.every(m=>st.use[m]==PRE[k][1][m])),k=>{st.use={...PRE[k][1]};st.max=PRE[k][2];st.form='moon';lab()}),upF=seg('form',Object.entries(FN),()=>st.form,v=>{st.form=v;lab()}),upM=seg('max',[[.5,'0.5'],[1,'1'],[3,'3'],[9,'전 구간']],()=>st.max,v=>{st.max=+v;lab()});
+MODES.forEach(m=>$('u'+m).onchange=e=>{st.use[m]=+e.target.checked;lab()});$('cp').oninput=e=>{st.cp=+e.target.value;part()};
+function lab(){MODES.forEach(m=>$('u'+m).checked=!!st.use[m]);upP();upF();upM();c=fit(st.form,pts(st.use,st.max));R=c&&c[0]+c[1]>0?solve(c):null;tests();part()}
+function tests(){const xm=st.max>3?7:st.max>1?3.5:1.2;for(const m of MODES){const q=D[m].filter(p=>p[0]<=xm),x=Math.min(xm,(q[q.length-1]||[xm])[0]*1.12),lim=c?limit(c,m):null;$('b'+m).className=st.use[m]?'':'off';const e=c&&rms(c,m,D[m].filter(p=>p[0]<=Math.min(st.max,xm)));$('e'+m).textContent=c?`오차 ${e>=10?e.toFixed(0):e.toFixed(1)} %`:'';
+ plot($('p'+m),{xm:x,ym:Math.max(...q.map(p=>p[1]))*1.35,lines:c?[[curve(c,m,x),'var(--ink)']]:[],dots:q.map(p=>[p[0],p[1],`var(--${m})`,st.use[m]&&p[0]<=st.max]),over:(X,Y,b)=>lim!=null&&lim<x?L(X(lim),b.t,X(lim),b.b,'var(--mut)',1.5,'stroke-dasharray="3 3"')+T(X(lim)+(lim>x*.55?-6:6),b.t+24,'여기부터 불안정','m',lim>x*.55?'end':'start'):'',read:c?v=>`변형률 ${v.toFixed(2)}: ${stress(c,m,v).toFixed(2)} MPa`:null})}}
+const near=b=>b<.25?'ut':b<.75?'pl':'eb';
+// section of the full cylinder from the quarter mesh; every element is one path mirrored four times
+function drawMount(id,sel){const s=$(id),w=s.clientWidth||400,h=+s.getAttribute('height'),o=R&&R.out[Math.min(st.cp,R.out.length-1)],k=Math.min(w/60,(h-12)/48),cx=w/2,cy=h/2;if(!o){s.innerHTML=T(w/2,h/2,'계산할 수 없습니다','m','middle');return}
+ const H=20*(1-o.comp),at=(n,a,b)=>{const r=M.X[n][0]+o.u[2*n],z=M.X[n][1]+o.u[2*n+1]-H;return(cx+a*r*k).toFixed(1)+' '+(cy+b*z*k).toFixed(1)};let g='';for(const y of[cy-H*k-10,cy+H*k])g+=`<rect x="${cx-27*k}" y="${y}" width="${54*k}" height="10" fill="var(--steel)"/>`;
+ M.el.forEach((e,i)=>{const q=ST[i],f=`color-mix(in oklab,var(--${near(q.b)}) ${Math.round(18+82*Math.min(1,q.y/.45))}%,var(--bg))`;let d='';for(const a of[1,-1])for(const b of[1,-1])d+='M'+e.n.map(n=>at(n,a,b)).join('L')+'Z';g+=`<path d="${d}" fill="${f}" stroke="var(--bg)" stroke-width=".6" data-i="${i}"/>`});
+ if(sel!=null){let d='';for(const a of[1,-1])for(const b of[1,-1])d+='M'+M.el[sel].n.map(n=>at(n,a,b)).join('L')+'Z';g+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3" pointer-events="none"/>`}s.innerHTML=g}
+function part(){const n=R?Math.min(st.cp,R.out.length-1):0,o=R&&R.out[n],bf=BR.out[st.cp].F;$('ocp').textContent=(st.cp*2.5).toFixed(1)+' %';ST=o?states(M,o.u):[];drawMount('mount');
+ const cs=c?FORMS[st.form].map(i=>`${LAB[i]} = ${num(c[i])}`).join(', '):'';
+ if(!o||n<st.cp){$('res').innerHTML=`<div>맞춘 상수 (MPa)<b style="font-size:20px">${cs||'없음'}</b></div>`;$('say').textContent=!c?(st.use.pl&&st.form=='moon'?'평면 시험만으로는 Mooney-Rivlin의 두 상수를 나눌 수 없습니다. 평면 인장의 응력은 두 상수의 합으로만 정해지기 때문입니다. 다른 시험을 함께 켜십시오.':'시험을 하나 이상 켜십시오.'):`화면 계산이 ${(n*2.5).toFixed(1)} % 압축에서 멈췄습니다. 안정 한계를 확인하십시오.`}
+ else{const r=o.F/bf,bad=ST.reduce((s,q)=>s+(stable(c,q.l[0],q.l[1])?0:q.V),0)/ST.reduce((s,q)=>s+q.V,0);
+  $('res').innerHTML=`<div>반력<b>${N0(o.F)} N</b></div><div>세 시험으로 맞춘 경우의<b>${r.toFixed(2)}배</b></div><div>맞춘 상수 (MPa)<b style="font-size:18px;line-height:1.9">${cs}</b></div>`;
+  const e=rms(c,'eb',D.eb.filter(p=>p[0]<=1));$('say').textContent=bad>.001?`안정 한계를 넘은 부피가 ${(bad*100).toFixed(bad<.0095?1:0)} %입니다. 그런데도 이 압축까지 계산이 수렴했고 반력도 나왔습니다. 이 반력은 쓰면 안 됩니다.`:!st.use.eb&&Math.abs(r-1)>.1&&e<=15?`반력은 기준과 다르지만, 변형률 1 이하의 등이축 오차는 ${e.toFixed(0)} %로 크지 않습니다. 시험, 식, 변형률 상한을 하나씩 바꿔 무엇이 반력을 움직였는지 확인해 보십시오.`:!st.use.eb&&Math.abs(r-1)>.1?`등이축 시험을 뺐더니 변형률 1 이하의 등이축 오차가 ${e.toFixed(0)} %입니다. 눌리는 마운트는 부피의 대부분이 등이축에 가깝게 변형하므로, 이 오차가 반력에도 나타납니다.`:!st.use.eb?`등이축 시험을 쓰지 않았는데도 반력은 기준과 비슷합니다. 이 결과만으로 재료가 맞다고 할 수는 없습니다. 변형률 1 이하의 등이축 오차 ${e.toFixed(0)} %를 함께 보십시오.`:st.max==1&&st.form=='moon'&&st.use.ut&&st.use.pl?'기준으로 삼은 재료입니다. 세 곡선을 고르게 따라갑니다. 단축 시험만 켜서 비교해 보십시오.':`등이축 시험값과의 오차는 변형률 1 이하에서 ${e.toFixed(0)} %입니다. 반력의 배율은 세 시험을 변형률 1까지 맞춘 Mooney-Rivlin을 기준으로 한 값입니다.`}
+ const f=R?R.out.map(q=>[q.comp*100,q.F]):[],g=BR.out.map(q=>[q.comp*100,q.F]),at=(a,x)=>{const i=Math.min(a.length-2,Math.floor(x/2.5));return i<0?0:a[i][1]+(a[i+1][1]-a[i][1])*(x/2.5-i)};
+ plot($('force'),{xm:31,ym:Math.max(800,...f.map(q=>q[1]))*1.08,xl:'압축 (%)',lines:[[g,'var(--mut)',1],[f,'var(--ink)']],dots:o?[[o.comp*100,o.F,'var(--ink)',1]]:[],over:(X,Y,b)=>L(b.l+10,b.t+5,b.l+36,b.t+5,'var(--ink)',2.5)+T(b.l+43,b.t+9,'지금 재료')+L(b.l+10,b.t+25,b.l+36,b.t+25,'var(--mut)',2.5,'stroke-dasharray="6 5"')+T(b.l+43,b.t+29,'세 시험으로 맞춤')+T(0,8,'N','m'),read:x=>f.length>1&&x<=f[f.length-1][0]?`${x.toFixed(0)} %: ${N0(at(f,x))} N`:''});map()}
+
+// ---- map ----
+$('pick').innerHTML=[[13,'중심'],[182,'접착면 모서리'],[195,'옆면 가운데'],[0,'접착면 가운데']].map(([i,t])=>`<button type="button" data-i="${i}">${t}</button>`).join('');
+for(const id of['pick','mount2','map']){const f=e=>{const q=e.target.closest('[data-i]');if(q&&+q.dataset.i!=st.sel){st.sel=+q.dataset.i;map()}};$(id).addEventListener('click',f);if(id!='pick')$(id).addEventListener('pointerover',f)}
+function map(){drawMount('mount2',st.sel);const s=$('map'),w=s.clientWidth||500,h=430,l=44,r=w-14,t=30,b=h-58,ym=1.25,X=v=>l+16+v*(r-l-32),Y=v=>b-Math.min(v,ym)/ym*(b-t);if(!ST.length){s.innerHTML='';$('psay').textContent='';$('share').innerHTML='';return}
+ let g='<defs><pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--mut)" stroke-width="1.6"/></pattern></defs>';for(const v of tick(ym,5))g+=L(l,Y(v),r,Y(v),v?'var(--line)':'var(--mut)')+T(l-7,Y(v)+4,v,'m','end');g+=T(0,12,'가장 많이 늘어난 방향의 공칭 변형률','m');
+ const lim=[];for(let i=0;i<=40;i++){const v=mapLimit(c,i/40,ym);if(v!=null)lim.push([X(i/40),Y(v)])}if(lim.length>1){g+=`<polygon points="${lim.map(q=>q.join()).join(' ')} ${lim[lim.length-1][0]},${t} ${lim[0][0]},${t}" fill="url(#ht)" opacity=".55"/>`+P(lim,'var(--mut)',2);const q=lim[lim.length>>1];g+=`<text x="${q[0]}" y="${t+22}" text-anchor="middle" class="b" style="paint-order:stroke;stroke:var(--soft);stroke-width:6px">불안정</text>`}
+ for(const[m,v]of[['ut',0],['pl',.5],['eb',1]]){const p=st.use[m]?D[m].filter(p=>p[0]<=st.max):[],a=v?v==1?'end':'middle':'start',x=v?v==1?r:X(v):l;if(p.length)g+=L(X(v),b,X(v),Y(p[p.length-1][0]),`var(--${m})`,12,'opacity=".32"');g+=T(x,b+22,SHORT[m],'b',a)+T(x,b+41,p.length?'시험 있음':'시험 없음','m',a)}
+ const Vm=Math.max(...ST.map(q=>q.V));ST.forEach((q,i)=>{g+=`<circle cx="${X(q.b).toFixed(1)}" cy="${Y(q.y).toFixed(1)}" r="${(2.5+4.5*Math.sqrt(q.V/Vm)).toFixed(1)}" fill="var(--${near(q.b)})" stroke="var(--soft)" stroke-width="1" data-i="${i}"/>`});const q=ST[st.sel];g+=`<circle cx="${X(q.b)}" cy="${Y(q.y)}" r="11" fill="none" stroke="var(--ink)" stroke-width="3" pointer-events="none"/>`;s.innerHTML=g;
+ $('pick').querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.i==st.sel));const m=near(q.b),mx=Math.max(0,...(st.use[m]?D[m]:[]).filter(p=>p[0]<=st.max).map(p=>p[0]));
+ $('psay').textContent=`짚은 곳은 ${NAME[m]}에 가장 가깝고, 가장 많이 늘어난 방향의 공칭 변형률은 ${q.y.toFixed(2)}입니다. `+(!stable(c,q.l[0],q.l[1])?'지금 재료로는 안정 한계를 넘었습니다.':!mx?`지금 피팅에는 ${SHORT[m]} 시험이 없습니다. 이곳의 응력은 식이 추정한 값입니다.`:q.y<=mx?`피팅에 쓴 ${SHORT[m]} 시험의 범위(${mx.toFixed(2)}까지) 안입니다.`:`피팅에 쓴 ${SHORT[m]} 시험의 범위(${mx.toFixed(2)}까지)를 벗어났습니다.`);
+ const V=ST.reduce((s,q)=>s+q.V,0),sh=m=>ST.reduce((s,q)=>s+(near(q.b)==m?q.V:0),0)/V*100;$('share').innerHTML=MODES.map(m=>`<div><i class="k" style="background:var(--${m})"></i>${SHORT[m]}에 가까운 부피<b>${sh(m).toFixed(0)} %</b></div>`).join('')}
+
+// ---- why ----
+const U1=D.ut.filter(p=>p[0]<=1),E1=D.eb.filter(p=>p[0]<=1),wfit=w=>{let a=0,b=0;for(const[e,t]of U1){const v=stress([1-w,w,0,0],'ut',e)/t;a+=v;b+=v*v}return[(1-w)*a/b,w*a/b,0,0]};
+const cu=fit('moon',U1.map(p=>['ut',...p])),wu=Math.round(cu[1]/(cu[0]+cu[1])*1000)/10,wb=Math.round(base[1]/(base[0]+base[1])*1000)/10,upW=seg('wp',[[wu,'단축만으로 맞춘 비중'],[wb,'세 시험으로 맞춘 비중'],[0,'0 (Neo-Hooke)']],()=>$('w').value,v=>{$('w').value=v;why()});$('w').value=wu;$('w').oninput=()=>{upW();why()};
+function why(){const w=$('w').value/100,k=wfit(w),e1=rms(k,'ut',U1),e2=rms(k,'eb',E1);$('ow').textContent=w.toFixed(2);for(const[id,m,p,ym]of[['w1','ut',U1,.7],['w2','eb',E1,3]])plot($(id),{xm:1.1,ym,xl:'공칭 변형률',lines:[[curve(k,m,1.1),'var(--ink)']],dots:p.map(q=>[q[0],q[1],`var(--${m})`,1]),over:()=>T(0,8,'MPa','m'),read:v=>`변형률 ${v.toFixed(2)}: ${stress(k,m,v).toFixed(2)} MPa`});
+ $('wsay').innerHTML=`C₀₁ 비중 ${w.toFixed(2)}에서 오차는 단축 <b>${e1.toFixed(1)} %</b>, 등이축 <b>${e2.toFixed(0)} %</b>입니다. ${w>=.4?'단축 그림만 보면 좋은 피팅입니다.':w<=.15?'단축이 조금 나빠진 대신 등이축은 시험에 훨씬 가까워졌습니다.':'단축이 조금 좋아지는 동안 등이축은 빠르게 멀어집니다.'}`}
+
+// ---- pad ----
+const KR=[...Array(28)].map((_,i)=>i==0?20:i==27?10000:+(20*500**(i/27)).toPrecision(2)),memo={},padc=[.2,0,0,0];
+const padMesh=S=>mesh(25,25/S/2,S>=2.5?30:18,S>=2.5?5:9,1.8,1),padF=(S,k)=>{const y=S+'|'+k;if(!(y in memo)){const r=press(padMesh(S),padc,k*.4,.05,2,false);memo[y]=r.done?r.out[2]:null}return memo[y]};
+$('S').oninput=$('K').oninput=()=>pad();
+function pad(){const S=$('S').value/2,k=KR[$('K').value],inc=padF(S,1e5).F,o=padF(S,k),r=o.F/inc;$('oS').textContent=S.toFixed(1);$('oK').textContent=N0(k);const s=$('pad'),w=s.clientWidth||400,m=padMesh(S),H=25/S/4*.95,z=Math.min((w-10)/58,82/Math.max(2*H,8)),cx=w/2,cy=52;let d='';m.el.forEach(e=>{for(const a of[1,-1])for(const b of[1,-1])d+='M'+e.n.map(n=>(cx+a*(m.X[n][0]+o.u[2*n])*z).toFixed(1)+' '+(cy+b*(m.X[n][1]+o.u[2*n+1]-H)*z).toFixed(1)).join('L')+'Z'});s.innerHTML=[cy-H*z-8,cy+H*z].map(y=>`<rect x="${cx-28*z}" y="${y}" width="${56*z}" height="8" fill="var(--steel)"/>`).join('')+`<path d="${d}" fill="color-mix(in oklab,var(--ut) 45%,var(--soft))" stroke="var(--soft)" stroke-width=".5"/>`;
+ const nu=(3*k-2)/(6*k+2);$('pres').innerHTML=`<div>완전 비압축 대비 반력<b>${(r*100).toFixed(0)} %</b></div><div>푸아송비<b>${nu.toFixed(k<500?3:5)}</b></div><div>μ₀ = 0.4 MPa일 때 D1<b>${num(2/(k*.4))} MPa⁻¹</b></div>`;
+ const b=$('bulk'),W=b.clientWidth||500,h=330,l=44,rr=W-12,t=24,bt=h-44,X=v=>l+Math.log(v/20)/Math.log(500)*(rr-l),Y=v=>bt-v*(bt-t);let g=T(0,12,'반력 ÷ 완전 비압축 반력','m');for(const v of[0,.25,.5,.75,1])g+=L(l,Y(v),rr,Y(v),v?'var(--line)':'var(--mut)')+T(l-7,Y(v)+4,v,'m','end');for(const v of[20,100,1000,10000])g+=T(X(v),bt+20,v.toLocaleString(),'m',v==20?'start':v==10000?'end':'middle');g+=T((l+rr)/2,h-3,'K₀/μ₀ (로그 눈금)','m','middle');
+ g+=P([0,2,4,6,8,10,12,14,16,18,20,22,24,27].map(i=>[X(KR[i]),Y(padF(S,KR[i]).F/inc)]),'var(--ut)',2.5);for(const[a,x]of Object.entries(PADREF))if(+a==S)for(const[q,v]of x)g+=`<circle cx="${X(q)}" cy="${Y(v)}" r="6" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/>`;g+=L(X(k),Y(r),X(k),bt,'var(--mut)',1,'stroke-dasharray="3 3"')+`<circle cx="${X(k)}" cy="${Y(r)}" r="5" fill="var(--ut)"/>`;b.innerHTML=g;
+ $('padsay').textContent=r<.9?`형상계수 ${S.toFixed(1)}인 패드에서 K₀/μ₀을 ${N0(k)}으로 두면 반력이 완전 비압축의 ${(r*100).toFixed(0)} %로 나옵니다.${k<=30?' Abaqus/Explicit 기본값 근처입니다. 이 패드에는 재료의 부피 자료로 D1을 정해 넣어야 합니다.':' 이 패드의 반력은 D1을 얼마나 정확히 아느냐에 달렸습니다.'}`:`이 형상과 K₀/μ₀에서는 반력이 완전 비압축의 ${(r*100).toFixed(0)} %입니다. 부피 강성을 더 키워도 반력은 최대 ${Math.round((1/r-1)*100)} % 늘어나는 데 그칩니다.`}
+
+// ---- own data ----
+$('mine').innerHTML=MODES.map(m=>`<div><label for="d${m}" style="font-weight:700"><i class="k" style="background:var(--${m})"></i>${NAME[m]}</label><textarea id="d${m}" spellcheck="false" placeholder="변형률, 응력"></textarea></div>`).join('');const my={f:'moon',k:'t'};let mc={};
+const parse=m=>{const ok=[],bad=[];$('d'+m).value.split(/\n/).forEach((s,i)=>{s=s.trim();if(!s)return;const v=s.split(/[\s,;]+/).filter(Boolean).map(Number);if(v.length!=2||!v.every(isFinite)||v[0]<=-1||v[0]*v[1]<0||(!v[0]!=!v[1]))bad.push(i+1);else if(v[0])ok.push(v)});return{ok:ok.sort((a,b)=>a[0]-b[0]),bad}};
+const upA=seg('mf',Object.entries(FN),()=>my.f,v=>{my.f=v;kw()}),upB=seg('mk',[['t','시험값으로'],['c','상수로']],()=>my.k,v=>{my.k=v;kw()});let Q={};
+function own(){Q={};const bad=[];for(const m of MODES){const r=parse(m);Q[m]=r.ok;if(r.bad.length)bad.push(`${NAME[m]} ${r.bad.slice(0,5).join(', ')}번째 줄`)}const all=MODES.flatMap(m=>Q[m].map(p=>[m,...p]));mc={};for(const f in FN)mc[f]=all.length?fit(f,all):null;
+ $('msay').textContent=bad.length?`읽지 못한 줄이 있습니다: ${bad.join(', ')}. 숫자 두 개를 변형률, 응력 순서로 적으십시오. 두 값의 부호는 같아야 합니다.`:!all.length?'시험값을 하나 이상 넣으십시오.':Q.eb.length||Q.ut.some(p=>p[0]<0)?`시험점 ${all.length}개를 읽었습니다.`:`시험점 ${all.length}개를 읽었습니다. 등이축 시험도 단축 압축 시험도 없으니, 눌리는 부품이라면 Mooney-Rivlin의 등이축 곡선을 믿지 마십시오.`;
+ const lm=v=>v==null?'없음':num(v);$('mt').innerHTML=all.length?`<table><thead><tr><th>식</th>${MODES.map(m=>`<th>${SHORT[m]} 오차</th>`).join('')}<th>한계: 단축 인장</th><th>등이축 인장</th><th>단축 압축</th></tr></thead><tbody>${Object.keys(FN).map(f=>{const k=mc[f];return`<tr><td>${FN[f]}</td>`+(k?MODES.map(m=>`<td>${Q[m].length?rms(k,m,Q[m]).toFixed(1)+' %':'시험 없음'}</td>`).join('')+`<td>${lm(limit(k,'ut'))}</td><td>${lm(limit(k,'eb'))}</td><td>${lm(limit(k,'ut',-1))}</td>`:'<td colspan="6">이 시험값만으로는 상수를 정할 수 없습니다</td>')+'</tr>'}).join('')}</tbody></table><p class="note" style="margin-top:8px">한계는 처음 불안정해지는 공칭 변형률입니다. Yeoh는 더 큰 변형률에서 다시 안정해질 수도 있습니다. "없음"은 인장 9, 압축 −0.95까지 불안정한 곳이 없다는 뜻입니다.</p>`:'';kw()}
+function kw(){const H={neo:'NEO HOOKE',moon:'MOONEY-RIVLIN',yeoh:'YEOH'}[my.f],k=mc[my.f],e=v=>+v.toPrecision(7);let s;if(!MODES.some(m=>Q[m].length))s='** 시험값을 넣으면 여기에 키워드가 나옵니다.';else if(!k)s=`** 이 시험값만으로는 ${FN[my.f]}의 상수를 정할 수 없습니다.`;else if(k[0]+k[1]<=0)s=`** ${FN[my.f]} 식으로 맞추면 초기 전단탄성계수가 0 이하입니다. 쓸 수 없는 재료이니 시험값이나 식을 바꾸십시오.`;else{s='** 파일 앞쪽(*HEADING 다음)에 한 번: 상수와 안정 한계를 .dat에 출력\n*PREPRINT, MODEL=YES\n**\n*MATERIAL, NAME=RUBBER\n';
+ if(my.k=='t'){s+=`*HYPERELASTIC, ${H}, TEST DATA INPUT\n`;for(const[m,n]of[['ut','UNIAXIAL'],['eb','BIAXIAL'],['pl','PLANAR']])if(Q[m].length)s+=`*${n} TEST DATA\n`+Q[m].map(p=>`${p[1]}, ${p[0]}`).join('\n')+'\n'}
+ else{const q=+$('mr').value,D1=q>0?e(2/(q*2*(k[0]+k[1]))):0;s+=`*HYPERELASTIC, ${H}\n`+(my.f=='neo'?`${e(k[0])}, ${D1}`:my.f=='moon'?`${e(k[0])}, ${e(k[1])}, ${D1}`:`${e(k[0])}, ${e(k[2])}, ${e(k[3])}, ${D1}, 0., 0.`)+'\n'}}$('kw').textContent=s}
+const sample=()=>{MODES.forEach(m=>$('d'+m).value=D[m].filter(p=>p[0]<=1).map(p=>p.join(', ')).join('\n'));own()};MODES.forEach(m=>$('d'+m).oninput=own);$('mr').oninput=kw;$('ex').onclick=sample;$('clr').onclick=()=>{MODES.forEach(m=>$('d'+m).value='');own()};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('kw').textContent);b.textContent='복사됨'}catch{const r=document.createRange();r.selectNodeContents($('kw'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='선택됨, Ctrl+C'}setTimeout(()=>b.textContent='복사',1800)};
+lab();why();pad();sample();let W=innerWidth,tm;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;clearTimeout(tm);tm=setTimeout(()=>{if(c)tests();part();why();pad()},120)}});
+}
+</script></body></html>
